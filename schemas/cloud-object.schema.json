@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kos.example/cloud/schemas/cloud-object.schema.json",
+  "title": "kOS Cloud Opaque Object Metadata",
+  "description": "Draft metadata for client-encrypted cloud objects. This schema does not define or implement encryption.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "object_id",
+    "category",
+    "ciphertext_sha256",
+    "ciphertext_size",
+    "client_encrypted"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "object_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "user_file",
+        "game_save",
+        "backup_blob"
+      ]
+    },
+    "ciphertext_sha256": {
+      "type": "string",
+      "pattern": "^[A-Fa-f0-9]{64}$",
+      "description": "SHA-256 digest of the stored ciphertext bytes."
+    },
+    "ciphertext_size": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1073741824
+    },
+    "client_encrypted": {
+      "const": true
+    },
+    "content_type_hint": {
+      "type": "string",
+      "maxLength": 128,
+      "description": "Optional non-sensitive media hint; must not reveal private content."
+    }
+  }
+}
