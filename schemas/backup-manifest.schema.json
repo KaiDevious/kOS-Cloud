@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kos.example/cloud/schemas/backup-manifest.schema.json",
+  "title": "kOS Cloud Backup Manifest",
+  "description": "Draft manifest referencing opaque client-encrypted objects; contains no content keys.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "backup_id",
+    "created_at",
+    "source_device_id",
+    "objects"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "backup_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_device_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/objectReference"
+      }
+    },
+    "total_ciphertext_size": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 107374182400
+    }
+  },
+  "$defs": {
+    "objectReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_id",
+        "category",
+        "ciphertext_sha256",
+        "ciphertext_size"
+      ],
+      "properties": {
+        "object_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "user_file",
+            "game_save",
+            "backup_blob"
+          ]
+        },
+        "ciphertext_sha256": {
+          "type": "string",
+          "pattern": "^[A-Fa-f0-9]{64}$"
+        },
+        "ciphertext_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        }
+      }
+    }
+  }
+}
