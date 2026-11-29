@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kos.example/cloud/schemas/cloud-object.schema.json",
+  "$id": "https://raw.githubusercontent.com/KaiDevious/kOS-Cloud/main/schemas/cloud-object.schema.json",
   "title": "kOS Cloud Opaque Object Metadata",
   "description": "Draft metadata for client-encrypted cloud objects. This schema does not define or implement encryption.",
   "type": "object",
