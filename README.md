@@ -45,3 +45,17 @@ kOS-Cloud provides remote services for users who choose to enable cloud features
 ## License
 
 AGPL-3.0-or-later. See LICENSE. Third-party dependencies and assets retain their own licenses and notices.
+
+
+## Current contract work
+
+The draft cloud object and backup manifest schemas describe metadata for opaque client-encrypted objects. The service is required to store ciphertext only and never receive content keys. This is a design requirement, not an implemented encryption guarantee or running service.
+
+Run schema checks locally with:
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests -v
+```
+
+See [the object storage contract](docs/object-storage-contract.md) for upload integrity, authorization, retention, and cryptographic design gates.
