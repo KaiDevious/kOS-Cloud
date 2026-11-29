@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://kos.example/cloud/schemas/backup-manifest.schema.json",
+  "$id": "https://raw.githubusercontent.com/KaiDevious/kOS-Cloud/main/schemas/backup-manifest.schema.json",
   "title": "kOS Cloud Backup Manifest",
   "description": "Draft manifest referencing opaque client-encrypted objects; contains no content keys.",
   "type": "object",
