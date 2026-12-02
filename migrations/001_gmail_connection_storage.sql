@@ -43,9 +43,10 @@ CREATE TABLE IF NOT EXISTS gmail_sync_jobs (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 
+-- Keep this index immutable: PostgreSQL forbids now() in index predicates.
+-- The worker filters expired locks at query time using this composite index.
 CREATE INDEX IF NOT EXISTS gmail_sync_jobs_due_idx
-  ON gmail_sync_jobs (next_run_at)
-  WHERE locked_until IS NULL OR locked_until < now();
+  ON gmail_sync_jobs (next_run_at, locked_until);
 
 -- Keep OAuth state bounded even if the cleanup worker is temporarily offline.
 DELETE FROM google_oauth_states
