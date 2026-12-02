@@ -12,11 +12,11 @@ const LOCK_SECONDS = 300;
 /** Schedules a connection for durable background synchronization. */
 export async function enqueueSync(connectionId: string, runAt = new Date()): Promise<void> {
   await getDbPool().query(
-    \`INSERT INTO gmail_sync_jobs (connection_id, next_run_at)
+    `INSERT INTO gmail_sync_jobs (connection_id, next_run_at)
      VALUES ($1, $2)
      ON CONFLICT (connection_id) DO UPDATE
        SET next_run_at = LEAST(gmail_sync_jobs.next_run_at, EXCLUDED.next_run_at),
-           updated_at = now()\`,
+           updated_at = now()`,
     [connectionId, runAt],
   );
 }
@@ -36,7 +36,7 @@ export async function claimDueSyncJobs(limit = 5): Promise<ClaimedSyncJob[]> {
       refresh_token_envelope: string;
       history_id: string | null;
     }>(
-      \`SELECT j.connection_id, c.owner_subject, c.refresh_token_envelope, c.history_id
+      `SELECT j.connection_id, c.owner_subject, c.refresh_token_envelope, c.history_id
          FROM gmail_sync_jobs j
          JOIN google_connections c ON c.id = j.connection_id
         WHERE c.sync_enabled = true
@@ -44,18 +44,18 @@ export async function claimDueSyncJobs(limit = 5): Promise<ClaimedSyncJob[]> {
           AND (j.locked_until IS NULL OR j.locked_until < now())
         ORDER BY j.next_run_at ASC
         FOR UPDATE OF j SKIP LOCKED
-        LIMIT $1\`,
+        LIMIT $1`,
       [Math.max(1, Math.min(limit, 25))],
     );
 
     const ids = selected.rows.map((row) => row.connection_id);
     if (ids.length > 0) {
       await client.query(
-        \`UPDATE gmail_sync_jobs
+        `UPDATE gmail_sync_jobs
             SET locked_until = now() + ($2 * interval '1 second'),
                 attempt_count = attempt_count + 1,
                 updated_at = now()
-          WHERE connection_id = ANY($1::text[])\`,
+          WHERE connection_id = ANY($1::text[])`,
         [ids, LOCK_SECONDS],
       );
     }
@@ -85,21 +85,21 @@ export async function completeSyncJob(
   try {
     await client.query("BEGIN");
     await client.query(
-      \`UPDATE google_connections
+      `UPDATE google_connections
           SET history_id = COALESCE($2, history_id),
               last_synced_at = now(),
               updated_at = now()
-        WHERE id = $1\`,
+        WHERE id = $1`,
       [connectionId, newHistoryId ?? null],
     );
     await client.query(
-      \`UPDATE gmail_sync_jobs
+      `UPDATE gmail_sync_jobs
           SET next_run_at = $2,
               locked_until = NULL,
               attempt_count = 0,
               last_error_code = NULL,
               updated_at = now()
-        WHERE connection_id = $1\`,
+        WHERE connection_id = $1`,
       [connectionId, nextRunAt],
     );
     await client.query("COMMIT");
@@ -119,12 +119,12 @@ export async function retrySyncJob(
 ): Promise<void> {
   const delaySeconds = Math.min(6 * 60 * 60, 30 * 2 ** Math.min(attemptCount, 10));
   await getDbPool().query(
-    \`UPDATE gmail_sync_jobs
+    `UPDATE gmail_sync_jobs
         SET next_run_at = now() + ($2 * interval '1 second'),
             locked_until = NULL,
             last_error_code = $3,
             updated_at = now()
-      WHERE connection_id = $1\`,
+      WHERE connection_id = $1`,
     [connectionId, delaySeconds, errorCode.slice(0, 64)],
   );
 }
