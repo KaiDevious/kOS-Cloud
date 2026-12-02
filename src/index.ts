@@ -25,5 +25,5 @@ app.get("/", (_request, response) => {
 });
 
 app.listen(port, "0.0.0.0", () => {
-  console.log(\`kOS-Cloud listening on port \${port}\`);
+  console.log(`kOS-Cloud listening on port \${port}`);
 });
