@@ -6,7 +6,7 @@ kOS-Cloud provides remote services for users who choose to enable cloud features
 
 ## Scope
 
-- Optional account and device enrollment services.
+- Optional kOS Account and device enrollment services.
 - Remote synchronization using the contracts defined by kOS-Core.
 - User-authorized backup and restore workflows.
 - Device authorization, revocation, and session management.
@@ -18,14 +18,14 @@ kOS-Cloud provides remote services for users who choose to enable cloud features
 
 - Replacing kOS-Connect's local device-to-device path.
 - Requiring a cloud account for basic kOS functionality.
-- Storing passwords, private keys, or raw device identity secrets.
+- Storing plaintext passwords, private keys, or raw device identity secrets.
 - Claiming end-to-end encryption before key management and recovery are designed and independently reviewed.
 - Implementing a generic file-hosting service unrelated to user-authorized kOS features.
 - Treating a Google mailbox or its provider credentials as ordinary kOS sync data.
 
 ## Current status
 
-**Pre-alpha / implementation foundation.** The repository contains architecture and data-contract documentation, client-encrypted object and backup schemas, and an initial Node.js/TypeScript backend scaffold for kOS-Mail's Google OAuth and background-sync integration. The scaffold exposes a health endpoint and includes PostgreSQL schema, OAuth-state storage, a refresh-token encryption helper, and a durable sync queue. It does not yet provide production account authentication, OAuth callback routes, a Gmail worker, general Cloud sync APIs, or a deployed service.
+**Pre-alpha / implementation foundation.** The repository contains architecture and data-contract documentation, client-encrypted object and backup schemas, and an initial Node.js/TypeScript backend scaffold for kOS-Mail's Google OAuth and background-sync integration. A proposed standalone kOS Account authentication contract is documented in [docs/account-auth-contract.md](docs/account-auth-contract.md). The scaffold exposes a health endpoint and includes PostgreSQL schema, OAuth-state storage, a refresh-token encryption helper, and a durable sync queue. It does not yet provide production account authentication, OAuth callback routes, a Gmail worker, general Cloud sync APIs, or a deployed service.
 
 ## Architecture dependencies
 
@@ -59,14 +59,15 @@ Use a Google OAuth Web application client for server-side code exchange. Keep it
 
 ## Current contract work
 
+- [Account authentication contract](docs/account-auth-contract.md): standalone kOS email-and-password identity, verification, sessions, and authorization boundaries. This is a proposed contract, not implemented authentication.
+- [Object storage contract](docs/object-storage-contract.md): opaque client-encrypted objects, upload integrity, authorization, retention, and cryptographic design gates.
+
 The draft cloud object and backup manifest schemas describe metadata for opaque client-encrypted objects. The service is required to store ciphertext only and never receive content keys. This is a design requirement, not an implemented encryption guarantee or running service.
 
 Run schema checks locally with:
 
     python -m pip install -r requirements-dev.txt
     python -m unittest discover -s tests -v
-
-See the object storage contract in docs/object-storage-contract.md for upload integrity, authorization, retention, and cryptographic design gates.
 
 ## License
 
