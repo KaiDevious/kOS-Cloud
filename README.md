@@ -12,6 +12,7 @@ kOS-Cloud provides remote services for users who choose to enable cloud features
 - Device authorization, revocation, and session management.
 - Storage quotas, retention, and deletion controls.
 - Operational security, auditability, and abuse prevention.
+- A separate kOS-Mail integration for server-side Google OAuth and background Gmail synchronization.
 
 ## Non-goals
 
@@ -20,10 +21,11 @@ kOS-Cloud provides remote services for users who choose to enable cloud features
 - Storing passwords, private keys, or raw device identity secrets.
 - Claiming end-to-end encryption before key management and recovery are designed and independently reviewed.
 - Implementing a generic file-hosting service unrelated to user-authorized kOS features.
+- Treating a Google mailbox or its provider credentials as ordinary kOS sync data.
 
 ## Current status
 
-**Pre-alpha / architecture phase.** This repository currently contains design requirements only. It does not provide a production API, account system, storage backend, or deployable service.
+**Pre-alpha / implementation foundation.** The repository contains architecture and data-contract documentation, client-encrypted object and backup schemas, and an initial Node.js/TypeScript backend scaffold for kOS-Mail's Google OAuth and background-sync integration. The scaffold exposes a health endpoint and includes PostgreSQL schema, OAuth-state storage, a refresh-token encryption helper, and a durable sync queue. It does not yet provide production account authentication, OAuth callback routes, a Gmail worker, general Cloud sync APIs, or a deployed service.
 
 ## Architecture dependencies
 
@@ -42,10 +44,18 @@ kOS-Cloud provides remote services for users who choose to enable cloud features
 7. Do not log secrets or user file contents.
 8. Publish security and service-status information.
 
-## License
+## Backend development
 
-AGPL-3.0-or-later. See LICENSE. Third-party dependencies and assets retain their own licenses and notices.
+The initial service scaffold uses Node.js 22+, TypeScript, Express, and PostgreSQL.
 
+- Copy .env.example to .env for local development.
+- Install dependencies with npm install.
+- Start the server with npm run dev.
+- Check service health at http://localhost:8080/health.
+- Run validation with npm run typecheck, npm test, and npm run build.
+- Apply the initial Gmail connection schema with psql "$DATABASE_URL" -f migrations/001_gmail_connection_storage.sql.
+
+Use a Google OAuth Web application client for server-side code exchange. Keep its client secret and TOKEN_ENCRYPTION_KEY in a deployment secret manager; never commit real values. The phone must not receive a long-lived refresh token.
 
 ## Current contract work
 
@@ -53,9 +63,11 @@ The draft cloud object and backup manifest schemas describe metadata for opaque 
 
 Run schema checks locally with:
 
-```sh
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
-```
+    python -m pip install -r requirements-dev.txt
+    python -m unittest discover -s tests -v
 
-See [the object storage contract](docs/object-storage-contract.md) for upload integrity, authorization, retention, and cryptographic design gates.
+See the object storage contract in docs/object-storage-contract.md for upload integrity, authorization, retention, and cryptographic design gates.
+
+## License
+
+AGPL-3.0-or-later. See LICENSE. Third-party dependencies and assets retain their own licenses and notices.
