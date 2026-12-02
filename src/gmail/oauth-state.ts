@@ -15,8 +15,8 @@ export async function createOAuthState(ownerSubject: string): Promise<string> {
   const expiresAt = new Date(Date.now() + STATE_TTL_MS);
 
   await getDbPool().query(
-    \`INSERT INTO google_oauth_states (state_hash, owner_subject, expires_at)
-     VALUES ($1, $2, $3)\`,
+    `INSERT INTO google_oauth_states (state_hash, owner_subject, expires_at)
+     VALUES ($1, $2, $3)`,
     [hashState(state), ownerSubject, expiresAt],
   );
 
@@ -28,12 +28,12 @@ export async function consumeOAuthState(state: string): Promise<string | null> {
   if (!state || state.length > 256) return null;
 
   const result = await getDbPool().query<{ owner_subject: string }>(
-    \`UPDATE google_oauth_states
+    `UPDATE google_oauth_states
        SET consumed_at = now()
      WHERE state_hash = $1
        AND consumed_at IS NULL
        AND expires_at > now()
-     RETURNING owner_subject\`,
+     RETURNING owner_subject`,
     [hashState(state)],
   );
 
